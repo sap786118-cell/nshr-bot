@@ -7,7 +7,7 @@ import sqlite3
 from contextlib import closing
 from aiohttp import web
 from pyrogram import Client, filters
-from pyrogram.enums import ParseMode, MessageEntityType
+from pyrogram.enums import ParseMode, MessageEntityType, ChatType
 from pyrogram.errors import FloodWait, MessageNotModified
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
@@ -17,8 +17,11 @@ API_ID = int((os.environ.get("API_ID") or "33057479").strip())
 API_HASH = (os.environ.get("API_HASH") or "0adc25ac386d50e8ee9f3b987863c4c0").strip()
 OWNER_USERNAME = (os.environ.get("OWNER_USERNAME") or "sclza").lstrip("@").strip()
 OWNER_ID = (os.environ.get("OWNER_ID") or "").strip()
-# اختياري: أضف توكن بوت من @BotFather داخل Render لتفعيل لوحة الأزرار الشفافة تلقائياً
-BOT_TOKEN = (os.environ.get("BOT_TOKEN") or "").strip()
+# توكن البوت مضاف مباشرة ويعمل كبديل تلقائي إذا لم يُضف متغير BOT_TOKEN في البيئة
+BOT_TOKEN = (
+    os.environ.get("BOT_TOKEN")
+    or "8996776697:AAFquiMkylAqhbf_G5FbGYXSVnVa9LZ4k3A"
+).strip()
 
 DB_FILE = "autoposter_persistent.db"
 DEFAULT_TARGET = "@YourTargetGroupOrChannel"
@@ -1018,7 +1021,7 @@ async def user_state_inputs(client, message):
     await process_state_input(message, "user", user, is_bot_mode=False)
 
 
-# --- لوحة الأزرار الشفافة (تعمل تلقائياً عند إضافة BOT_TOKEN في Render) ---
+# --- لوحة الأزرار الشفافة (تعمل تلقائياً مع BOT_TOKEN في Render) ---
 def setup_control_bot(bot):
     @bot.on_message(filters.command(["start", "poster"]) & filters.private)
     async def bot_panel_cmd(client, message):
