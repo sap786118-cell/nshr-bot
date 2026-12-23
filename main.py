@@ -16,6 +16,7 @@ API_ID = int((os.environ.get("API_ID") or "33057479").strip())
 API_HASH = (os.environ.get("API_HASH") or "0adc25ac386d50e8ee9f3b987863c4c0").strip()
 OWNER_USERNAME = (os.environ.get("OWNER_USERNAME") or "sclza").lstrip("@").strip()
 OWNER_ID = (os.environ.get("OWNER_ID") or "").strip()
+BOT_USERNAME = (os.environ.get("BOT_USERNAME") or "toSclbot").lstrip("@").strip()
 BOT_TOKEN = (
     os.environ.get("BOT_TOKEN")
     or "8996776697:AAFquiMkylAqhbf_G5FbGYXSVnVa9LZ4k3A"
@@ -71,7 +72,7 @@ control_bot = (
 # --- خادم الويب (aiohttp) لفتح المنفذ فوراً على Render ---
 async def start_web_server():
     async def home(request):
-        return web.Response(text="Auto-Poster Userbot is active!")
+        return web.Response(text=f"Auto-Poster Bot (@{BOT_USERNAME}) is active!")
 
     web_app = web.Application()
     web_app.router.add_get("/", home)
@@ -448,7 +449,7 @@ def build_panel_text(user, with_commands=True):
     uname = f"@{esc(user.username)}" if user.username else "بدون يوزر"
 
     lines = [
-        f"{ce('title')}<b>لوحة النشر التلقائي</b>",
+        f"{ce('title')}<b>لوحة النشر التلقائي (@{esc(BOT_USERNAME)})</b>",
         DIVIDER,
         f"{ce('owner')}<b>الصلاحية:</b> {role} ({uname})",
         f"{ce('target')}<b>الهدف الحالي:</b> <code>{esc(current_channel)}</code>",
@@ -1380,7 +1381,7 @@ async def main():
                 started_bot = True
                 bot_me = await control_bot.get_me()
                 print(
-                    f"Control bot active: @{bot_me.username} (Inline buttons enabled)",
+                    f"Control bot active: @{bot_me.username} (configured @{BOT_USERNAME})",
                     flush=True,
                 )
             except Exception as e:
