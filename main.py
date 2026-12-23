@@ -12,12 +12,10 @@ from pyrogram.errors import FloodWait, MessageNotModified
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 # --- إعدادات الحساب والربط ---
-# الأفضل لاحقاً وضع API_ID و API_HASH في Environment داخل Render وتغيير API_HASH من my.telegram.org
 API_ID = int((os.environ.get("API_ID") or "33057479").strip())
 API_HASH = (os.environ.get("API_HASH") or "0adc25ac386d50e8ee9f3b987863c4c0").strip()
 OWNER_USERNAME = (os.environ.get("OWNER_USERNAME") or "sclza").lstrip("@").strip()
 OWNER_ID = (os.environ.get("OWNER_ID") or "").strip()
-# توكن البوت مضاف مباشرة ويعمل كبديل تلقائي إذا لم يُضف متغير BOT_TOKEN في البيئة
 BOT_TOKEN = (
     os.environ.get("BOT_TOKEN")
     or "8996776697:AAFquiMkylAqhbf_G5FbGYXSVnVa9LZ4k3A"
@@ -353,7 +351,7 @@ def extract_content_and_format(message, strip_command=False):
     return esc(plain_str), "html"
 
 
-# --- القوائم والأزرار بتصميم نظيف بدون إيموجيات ---
+# --- القوائم والأزرار ---
 def main_menu_kb(user):
     role_label = "لوحة المالك" if is_owner(user) else "لوحة المشرف"
     rows = []
@@ -1021,7 +1019,7 @@ async def user_state_inputs(client, message):
     await process_state_input(message, "user", user, is_bot_mode=False)
 
 
-# --- لوحة الأزرار الشفافة (تعمل تلقائياً مع BOT_TOKEN في Render) ---
+# --- لوحة الأزرار الشفافة ---
 def setup_control_bot(bot):
     @bot.on_message(filters.command(["start", "poster"]) & filters.private)
     async def bot_panel_cmd(client, message):
@@ -1376,14 +1374,6 @@ async def main():
     loop_task = None
 
     try:
-        await app.start()
-        started_user = True
-        me = await app.get_me()
-        print(
-            f"Userbot active: id={me.id}, username=@{me.username} | OWNER_USERNAME=@{OWNER_USERNAME}",
-            flush=True,
-        )
-
         if control_bot is not None:
             try:
                 await control_bot.start()
@@ -1398,7 +1388,24 @@ async def main():
         else:
             print("BOT_TOKEN not set; running in Userbot command mode.", flush=True)
 
-        loop_task = asyncio.create_task(auto_posting_loop())
+        if os.path.exists("my_telegram_account.session"):
+            try:
+                await app.start()
+                started_user = True
+                me = await app.get_me()
+                print(
+                    f"Userbot active: id={me.id}, username=@{me.username} | OWNER_USERNAME=@{OWNER_USERNAME}",
+                    flush=True,
+                )
+                loop_task = asyncio.create_task(auto_posting_loop())
+            except Exception as e:
+                print(f"Userbot failed to start: {e}", flush=True)
+        else:
+            print(
+                "No my_telegram_account.session found; running control bot only.",
+                flush=True,
+            )
+
         await asyncio.Event().wait()
     finally:
         if loop_task is not None:
